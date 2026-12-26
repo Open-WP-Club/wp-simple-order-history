@@ -167,7 +167,7 @@ class WP_Simple_Order_History
                                 </td>
                                 <td>
                                     <?php if ($product->get_image_id()): ?>
-                                        <img src="<?php echo wp_get_attachment_image_url($product->get_image_id(), 'thumbnail'); ?>"
+                                        <img src="<?php echo esc_url(wp_get_attachment_image_url($product->get_image_id(), 'thumbnail')); ?>"
                                             class="product-thumbnail"
                                             alt="<?php echo esc_attr($product->get_name()); ?>">
                                     <?php endif; ?>
@@ -216,7 +216,7 @@ class WP_Simple_Order_History
 
         if (empty($customer_orders)) {
             echo '<div class="woocommerce-message woocommerce-message--info">';
-            echo __('No purchase history found.', 'wp-simple-order-history');
+            echo esc_html__('No purchase history found.', 'wp-simple-order-history');
             echo '</div>';
             return;
         }
