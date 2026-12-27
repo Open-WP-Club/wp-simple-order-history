@@ -5,13 +5,15 @@
  * Tested up to: 7.1.4
  * Plugin URI: https://github.com/Open-WP-Club/wp-simple-order-history
  * Description: Adds a purchase history tab with review functionality to WooCommerce My Account page
- * Version: 1.0.0
- * Author: Your Name
+ * Version: 1.0.1
+ * Author: OpenWPClub
+ * Author URI: https://openwpclub.com/
  * Text Domain: wp-simple-order-history
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * WC requires at least: 6.0
  * WC tested up to: 11.2.2
+ * Requires Plugins: woocommerce
  * License: GPL v2 or later
  */
 
@@ -127,17 +129,31 @@ class WP_Simple_Order_History
         }
     }
 
-    private function get_reviewed_products($email)
+    /**
+     * Products the customer has reviewed: by account, and by the account or
+     * billing email for reviews left before logging in.
+     *
+     * @return int[] Product IDs
+     */
+    private function get_reviewed_products($user_id, array $emails)
     {
-        $comments = get_comments(array(
-            'author_email' => $email,
-            'type' => 'review',
-            'status' => 'approve',
-        ));
+        $ids = array();
+        $queries = array(array('user_id' => $user_id));
+        foreach (array_unique(array_filter($emails)) as $email) {
+            $queries[] = array('author_email' => $email);
+        }
+        foreach ($queries as $query) {
+            $comments = get_comments($query + array(
+                'type' => 'review',
+                'status' => 'approve',
+                'fields' => 'all',
+            ));
+            foreach ($comments as $comment) {
+                $ids[] = (int) $comment->comment_post_ID;
+            }
+        }
 
-        return array_map(function ($comment) {
-            return $comment->comment_post_ID;
-        }, $comments);
+        return array_values(array_unique($ids));
     }
 
     private function render_purchase_table($orders, $reviewed_products)
@@ -158,6 +174,8 @@ class WP_Simple_Order_History
                         foreach ($order->get_items() as $item):
                             $product = $item->get_product();
                             if (!$product) continue;
+                            // Reviews belong to the product, not to one of its variations.
+                            $review_id = $product->get_parent_id() ?: $product->get_id();
                     ?>
                             <tr>
                                 <td>
@@ -176,10 +194,10 @@ class WP_Simple_Order_History
                                     </a>
                                 </td>
                                 <td>
-                                    <?php echo esc_html($order->get_date_created()->date_i18n(get_option('date_format'))); ?>
+                                    <?php echo $order->get_date_created() ? esc_html($order->get_date_created()->date_i18n(get_option('date_format'))) : ''; ?>
                                 </td>
                                 <td class="actions">
-                                    <?php if (!in_array($product->get_id(), $reviewed_products)): ?>
+                                    <?php if (!in_array($review_id, $reviewed_products, true)): ?>
                                         <a href="<?php echo esc_url($product->get_permalink() . '#review_form'); ?>"
                                             class="button review-button">
                                             <?php esc_html_e('Write Review', 'wp-simple-order-history'); ?>
@@ -201,10 +219,11 @@ class WP_Simple_Order_History
 
     public function tab_content()
     {
-        // Get customer orders
+        // Get customer orders. The statuses are keys such as "completed":
+        // their translated names matched no order on translated sites.
         $customer_orders = wc_get_orders(array(
             'customer_id' => get_current_user_id(),
-            'status' => array_map('wc_get_order_status_name', wc_get_is_paid_statuses()),
+            'status' => wc_get_is_paid_statuses(),
             'limit' => -1,
             'orderby' => 'date',
             'order' => 'DESC'
@@ -212,7 +231,7 @@ class WP_Simple_Order_History
 
         // Get reviewed products
         $customer = new WC_Customer(get_current_user_id());
-        $reviewed_products = $this->get_reviewed_products($customer->get_billing_email());
+        $reviewed_products = $this->get_reviewed_products(get_current_user_id(), array($customer->get_email(), $customer->get_billing_email()));
 
         if (empty($customer_orders)) {
             echo '<div class="woocommerce-message woocommerce-message--info">';
@@ -228,20 +247,10 @@ class WP_Simple_Order_History
 // Initialize the plugin
 new WP_Simple_Order_History();
 
-// Create necessary files on plugin activation
-function wp_simple_order_history_create_files()
-{
-    // Create assets/css directory and file if they don't exist
-    $css_dir = plugin_dir_path(__FILE__) . 'assets/css';
-    if (!file_exists($css_dir)) {
-        mkdir($css_dir, 0755, true);
+// The plugin reads orders only through wc_get_orders(), so it works with
+// High-Performance Order Storage.
+add_action('before_woocommerce_init', function () {
+    if (class_exists('\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil')) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
     }
-
-    $css_file = $css_dir . '/style.css';
-    if (!file_exists($css_file)) {
-        $css_content = file_get_contents(__DIR__ . '/assets/css/style.css');
-        file_put_contents($css_file, $css_content);
-    }
-}
-
-register_activation_hook(__FILE__, 'wp_simple_order_history_create_files');
+});
