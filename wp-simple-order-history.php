@@ -9,12 +9,13 @@
  * Author: OpenWPClub
  * Author URI: https://openwpclub.com/
  * Text Domain: wp-simple-order-history
- * Requires at least: 5.8
- * Requires PHP: 7.4
+ * Requires at least: 6.8
+ * Requires PHP: 8.2
  * WC requires at least: 6.0
  * WC tested up to: 11.2.2
  * Requires Plugins: woocommerce
  * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 // Exit if accessed directly
