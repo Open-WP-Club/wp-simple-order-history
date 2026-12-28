@@ -10,9 +10,9 @@ A lightweight WordPress plugin that adds a purchase history tab to WooCommerce M
 
 ## Requirements
 
-- WordPress 5.8 or later
+- WordPress 6.8 or later
 - WooCommerce 6.0 or later
-- PHP 7.4 or later
+- PHP 8.2 or later
 
 ## Installation
 
