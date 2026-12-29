@@ -5,7 +5,7 @@
  * Tested up to: 7.1.4
  * Plugin URI: https://github.com/Open-WP-Club/wp-simple-order-history
  * Description: Adds a purchase history tab with review functionality to WooCommerce My Account page
- * Version: 1.0.1
+ * Version: 1.1.0
  * Author: OpenWPClub
  * Author URI: https://openwpclub.com/
  * Text Domain: wp-simple-order-history
