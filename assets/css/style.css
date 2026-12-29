@@ -41,7 +41,7 @@
     font-family: monospace;
 }
 
-.review-button {
+.wp-simple-order-history-review-button {
     display: inline-block;
     padding: 8px 16px;
     background-color: #2271b1;
@@ -50,11 +50,11 @@
     border-radius: 4px;
 }
 
-.review-button:hover {
+.wp-simple-order-history-review-button:hover {
     background-color: #135e96;
 }
 
-.reviewed-badge {
+.wp-simple-order-history-reviewed-badge {
     display: inline-block;
     padding: 6px 12px;
     background-color: #ddd;
