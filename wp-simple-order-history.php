@@ -132,13 +132,17 @@ class WP_Simple_Order_History
 
     /**
      * Products the customer has reviewed: by account, and by the account or
-     * billing email for reviews left before logging in.
+     * billing email for reviews left before logging in. Only the given
+     * products are looked up: the ones on the current page.
      *
      * @return int[] Product IDs
      */
-    private function get_reviewed_products($user_id, array $emails)
+    private function get_reviewed_products($user_id, array $emails, array $product_ids)
     {
         $ids = array();
+        if (!$product_ids) {
+            return $ids;
+        }
         $queries = array(array('user_id' => $user_id));
         foreach (array_unique(array_filter($emails)) as $email) {
             $queries[] = array('author_email' => $email);
@@ -147,6 +151,7 @@ class WP_Simple_Order_History
             $comments = get_comments($query + array(
                 'type' => 'review',
                 'status' => 'approve',
+                'post__in' => $product_ids,
                 'fields' => 'all',
             ));
             foreach ($comments as $comment) {
@@ -218,21 +223,68 @@ class WP_Simple_Order_History
 <?php
     }
 
-    public function tab_content()
+    /**
+     * Orders shown per page. Filterable with `wp_simple_order_history_per_page`.
+     */
+    public function per_page()
     {
-        // Get customer orders. The statuses are keys such as "completed":
-        // their translated names matched no order on translated sites.
-        $customer_orders = wc_get_orders(array(
-            'customer_id' => get_current_user_id(),
+        return max(1, (int) apply_filters('wp_simple_order_history_per_page', 10));
+    }
+
+    /**
+     * One page of the customer's paid orders, newest first.
+     *
+     * @return array{orders: WC_Order[], pages: int}
+     */
+    public function orders_page($user_id, $page)
+    {
+        // The statuses are keys such as "completed": their translated names
+        // matched no order on translated sites.
+        $result = wc_get_orders(array(
+            'customer_id' => $user_id,
             'status' => wc_get_is_paid_statuses(),
-            'limit' => -1,
+            'limit' => $this->per_page(),
+            'page' => max(1, (int) $page),
+            'paginate' => true,
             'orderby' => 'date',
-            'order' => 'DESC'
+            'order' => 'DESC',
         ));
 
-        // Get reviewed products
-        $customer = new WC_Customer(get_current_user_id());
-        $reviewed_products = $this->get_reviewed_products(get_current_user_id(), array($customer->get_email(), $customer->get_billing_email()));
+        return array(
+            'orders' => $result->orders,
+            'pages' => (int) $result->max_num_pages,
+        );
+    }
+
+    /**
+     * Products, by the ID their reviews are stored under, in these orders.
+     *
+     * @param WC_Order[] $orders
+     * @return int[]
+     */
+    private function review_ids($orders)
+    {
+        $ids = array();
+        foreach ($orders as $order) {
+            foreach ($order->get_items() as $item) {
+                $product = $item->get_product();
+                if ($product) {
+                    $ids[] = $product->get_parent_id() ?: $product->get_id();
+                }
+            }
+        }
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * @param string|int $current_page The endpoint value: the page number in /purchase-history/2/.
+     */
+    public function tab_content($current_page = 1)
+    {
+        $page = max(1, absint($current_page));
+        $user_id = get_current_user_id();
+        $result = $this->orders_page($user_id, $page);
+        $customer_orders = $result['orders'];
 
         if (empty($customer_orders)) {
             echo '<div class="woocommerce-message woocommerce-message--info">';
@@ -241,7 +293,31 @@ class WP_Simple_Order_History
             return;
         }
 
+        // Get reviewed products
+        $customer = new WC_Customer($user_id);
+        $reviewed_products = $this->get_reviewed_products($user_id, array($customer->get_email(), $customer->get_billing_email()), $this->review_ids($customer_orders));
+
         $this->render_purchase_table($customer_orders, $reviewed_products);
+        $this->render_pagination($page, $result['pages']);
+    }
+
+    /**
+     * Previous and next links, styled like the WooCommerce orders list.
+     */
+    private function render_pagination($page, $pages)
+    {
+        if ($pages <= 1) {
+            return;
+        }
+
+        echo '<div class="woocommerce-pagination woocommerce-pagination--without-numbers woocommerce-Pagination">';
+        if ($page > 1) {
+            echo '<a class="woocommerce-button woocommerce-button--previous woocommerce-Button woocommerce-Button--previous button" href="' . esc_url(wc_get_endpoint_url('purchase-history', $page - 1)) . '">' . esc_html__('Previous', 'wp-simple-order-history') . '</a>';
+        }
+        if ($page < $pages) {
+            echo '<a class="woocommerce-button woocommerce-button--next woocommerce-Button woocommerce-Button--next button" href="' . esc_url(wc_get_endpoint_url('purchase-history', $page + 1)) . '">' . esc_html__('Next', 'wp-simple-order-history') . '</a>';
+        }
+        echo '</div>';
     }
 }
 
