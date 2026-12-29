@@ -205,11 +205,11 @@ class WP_Simple_Order_History
                                 <td class="actions">
                                     <?php if (!in_array($review_id, $reviewed_products, true)): ?>
                                         <a href="<?php echo esc_url($product->get_permalink() . '#review_form'); ?>"
-                                            class="button review-button">
+                                            class="button wp-simple-order-history-review-button">
                                             <?php esc_html_e('Write Review', 'wp-simple-order-history'); ?>
                                         </a>
                                     <?php else: ?>
-                                        <span class="reviewed-badge">
+                                        <span class="wp-simple-order-history-reviewed-badge">
                                             <?php esc_html_e('Reviewed', 'wp-simple-order-history'); ?>
                                         </span>
                                     <?php endif; ?>

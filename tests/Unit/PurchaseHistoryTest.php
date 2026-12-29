@@ -49,8 +49,8 @@ final class PurchaseHistoryTest extends TestCase
         }
         $this->assertCount(3, $GLOBALS['wsoh']['comment_queries'], 'by account, account email and billing email');
         // The variation's parent (8) was reviewed; product 7 was not.
-        $this->assertSame(1, substr_count($html, 'reviewed-badge'));
-        $this->assertSame(2, substr_count($html, 'review-button'));
+        $this->assertSame(1, substr_count($html, 'wp-simple-order-history-reviewed-badge'));
+        $this->assertSame(2, substr_count($html, 'wp-simple-order-history-review-button'));
     }
 
     public function test_pagination_links(): void
