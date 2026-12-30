@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpcs-baseline version="3.13.6">
+<violation file="wp-simple-order-history.php" sniff="Squiz.PHP.EmbeddedPhp.ContentAfterOpen" signature="456ab7acd5bf8823b20a176531b7dd32a2e84880"/>
+<violation file="wp-simple-order-history.php" sniff="Squiz.PHP.EmbeddedPhp.ContentAfterOpen" signature="542a2591b662dc992326d15e6de21e100a2b7960"/>
+<violation file="wp-simple-order-history.php" sniff="Squiz.PHP.EmbeddedPhp.ContentBeforeEnd" signature="46fe9b7a35b8b43334269f648b249529ff27f1f2"/>
+<violation file="wp-simple-order-history.php" sniff="WordPress.Files.FileName.InvalidClassFileName" signature="9166a7b7093b6ef318e436c6b16866e360ab4381"/>
+<violation file="wp-simple-order-history.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound" signature="f7b293fb46eb0e96241e5664b5e320a0627e0263"/>
+<violation file="wp-simple-order-history.php" sniff="WordPress.PHP.StrictInArray.MissingTrueStrict" signature="f7b293fb46eb0e96241e5664b5e320a0627e0263"/>
+<violation file="wp-simple-order-history.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="9c3712a4e9418d6ed218b715f12dc8aa5ea43358"/>
+</phpcs-baseline>
+
