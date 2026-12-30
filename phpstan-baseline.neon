@@ -1,0 +1,61 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to method get_billing_email\(\) on an unknown class WC_Customer\.$#'
+			identifier: class.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Call to method get_email\(\) on an unknown class WC_Customer\.$#'
+			identifier: class.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Call to method get_items\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Function is_account_page not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Function wc_get_endpoint_url not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Function wc_get_is_paid_statuses not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Function wc_get_orders not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Instantiated class WC_Customer not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Method WP_Simple_Order_History\:\:orders_page\(\) has invalid return type WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: wp-simple-order-history.php
+
+		-
+			message: '#^Parameter \$orders of method WP_Simple_Order_History\:\:review_ids\(\) has invalid type WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: wp-simple-order-history.php
