@@ -23,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+define( 'WP_SIMPLE_ORDER_HISTORY_VERSION', '1.1.0' );
+
 // Check if WooCommerce is active
 if ( ! in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
 	return;
@@ -115,7 +117,7 @@ class WP_Simple_Order_History {
 				'wp-simple-order-history',
 				plugins_url( 'assets/css/style.css', __FILE__ ),
 				array(),
-				'1.0.0'
+				WP_SIMPLE_ORDER_HISTORY_VERSION
 			);
 		}
 	}
